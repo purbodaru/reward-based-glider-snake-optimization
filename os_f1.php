@@ -47,7 +47,6 @@ for($i=0;$i<$npopulasi;$i++)
 	}
 	$reward[$i][0] = 1;
 	$reward[$i][1] = 1;
-	$reward[$i][2] = 1;
 }
 
 //iterasi
@@ -92,13 +91,14 @@ for($t=1;$t<=$maxiterasi;$t++)
 			}
 		}
 		
-		$threshold1 = $reward[$i][0] / ($reward[$i][0] + $reward[$i][1] + $reward[$i][2]);	
-		$threshold2 = ($reward[$i][0] + $reward[$i][1]) / ($reward[$i][0] + $reward[$i][1] + $reward[$i][2]);
+		$threshold = $reward[$i][0] / ($reward[$i][0] + $reward[$i][1]);		
 		$acak = rand(0,100)/100;
 		
 		for($j=0;$j<$nvar;$j++)
-		{			
-			if($acak < $threshold1)
+		{
+
+			
+			if($acak < $threshold)
 			{
 				$chainindex = ($id[0]+1)/$npopulasi;
 				if($agentscore[$i] == 0)
@@ -114,14 +114,9 @@ for($t=1;$t<=$maxiterasi;$t++)
 			}
 			else
 			{
-				if($acak < $threshold2)
-				{
-					$dcl = $agentbest[$j] - $agentpos[$i][$j];
-					$dpl = $agentpos[$i-1][$j] - $agentpos[$i][$j];
-					$kandidat[$j] = $agentpos[$i][$j] + $a * ($dcl + $dpl);	
-				}
-				else
-					$kandidat[$j] = $agentbest[$j] + ($agentbest[$j] - $agentpos[$i][$j]) * $a;
+				$dcl = $agentbest[$j] - $agentpos[$i][$j];
+				$dpl = $agentpos[$i-1][$j] - $agentpos[$i][$j];
+				$kandidat[$j] = $agentpos[$i][$j] + $a * ($dcl + $dpl);				
 			}
 		}
 		
@@ -130,27 +125,15 @@ for($t=1;$t<=$maxiterasi;$t++)
 		
 		if($kandidatscore < $agentscore[$i])
 		{
-			if($acak < $threshold1)
+			if($acak < $threshold)
 				$reward[$i][0] = $reward[$i][0] + 1;
 			else
-			{
-				if($acak < $threshold2)
-					$reward[$i][1] = $reward[$i][1] + 1;
-				else
-					$reward[$i][2] = $reward[$i][2] + 1;
-			}
+				$reward[$i][1] = $reward[$i][1] + 1;
 		}
 		
 		$agentpos[$i] = $kandidat;
 		$agentscore[$i] = $kandidatscore;
-
-		if($agentscore[$i] < $globalbest)
-		{
-			$agentbest = $agentpos[$i];
-			$globalbest = $agentscore[$i];			
-		}
 	}	
-	/*
 	for($i=0;$i<$npopulasi;$i++)
 	{
 		if($agentscore[$i] < $globalbest)
@@ -159,7 +142,6 @@ for($t=1;$t<=$maxiterasi;$t++)
 			$globalbest = $agentscore[$i];			
 		}
 	}
-	*/
 	if($t == 1)
 		$data1 = $globalbest;
 	elseif($t == $maxiterasi/2)
